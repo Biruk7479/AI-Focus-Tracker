@@ -1,13 +1,14 @@
 import cv2
 import mediapipe as mp
-import numpy as np
+from face_detector import FaceDetector
+
+detector = FaceDetector()
 
 def main():
     print("AI Study Focus Tracker - Initializing...")
-    
-    # Initialize video capture
+
     cap = cv2.VideoCapture(0)
-    
+
     if not cap.isOpened():
         print("Error: Could not open webcam.")
         return
@@ -20,10 +21,15 @@ def main():
             print("Error: Could not read frame.")
             break
 
-        # Placeholder for processing logic
-        # ...
+        # Face detection
+        results = detector.detect(frame)
 
-        cv2.imshow('AI Focus Tracker', frame)
+        if results.detections:
+            for detection in results.detections:
+                mp.solutions.drawing_utils.draw_detection(frame, detection)
+
+        # ALWAYS show the frame
+        cv2.imshow("AI Focus Tracker", frame)
 
         if cv2.waitKey(1) & 0xFF == ord('q'):
             break
